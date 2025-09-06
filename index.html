@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <title>NeuroToDo - To-Do List Intelligente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .brain-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .energy-bar {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 5px;
+            margin: 20px auto;
+            max-width: 300px;
+        }
+
+        .energy-fill {
+            background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+            height: 10px;
+            border-radius: 15px;
+            transition: width 0.5s ease;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .capture-zone {
+            grid-column: span 3;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        @media (max-width: 768px) {
+            .capture-zone {
+                grid-column: span 1;
+            }
+        }
+
+        .capture-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid transparent;
+            border-radius: 15px;
+            background: white;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .capture-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+            color: white;
+        }
+
+        .tasks-panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .task-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .task-item.impact {
+            border-left-color: #f59e0b;
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.1) 0%, transparent 100%);
+        }
+
+        .task-item.urgence {
+            border-left-color: #ef4444;
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.1) 0%, transparent 100%);
+        }
+
+        .task-item.facilite {
+            border-left-color: #22c55e;
+            background: linear-gradient(90deg, rgba(34, 197, 94, 0.1) 0%, transparent 100%);
+        }
+
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .task-meta {
+            font-size: 0.9em;
+            color: #666;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .score-badge {
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .timer-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .timer-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            animation: scaleIn 0.3s ease-out;
+        }
+
+        .timer-display {
+            font-size: 4em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ritual-panel {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        }
+
+        .ritual-item {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ritual-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .ritual-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .encouragement {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+            font-style: italic;
+            color: #4c1d95;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .batch-indicator {
+            background: #f59e0b;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from { 
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .delete-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .task-item:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .micro-action {
+            background: #e0e7ff;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #4c1d95;
+        }
+
+        .sync-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sync-status.show {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="brain-icon">🧠</div>
+            <h1>NeuroToDo</h1>
+            <p>Votre assistant cognitif intelligent</p>
+            <div class="energy-bar">
+                <div class="energy-fill" id="energyBar" style="width: 85%"></div>
+            </div>
+            <p style="font-size: 0.9em; opacity: 0.9;">Énergie mentale: <span id="energyLevel">85%</span></p>
+        </div>
+
+        <div class="panel capture-zone">
+            <h2>💭 Capture Mentale Rapide</h2>
+            <p style="margin-bottom: 15px; color: #666;">Videz votre esprit en 5 secondes maximum</p>
+            <input type="text" class="capture-input" id="taskInput" placeholder="Écrivez votre tâche ici et appuyez sur Entrée...">
+            <button class="btn btn-primary" onclick="addTask()">
+                <span>➕</span> Capturer la tâche
+            </button>
+            <button class="btn btn-warning" onclick="startVoiceCapture()" style="margin-left: 10px;">
+                <span>🎤</span> Capture vocale
+            </button>
+        </div>
+
+        <div class="main-content">
+            <div class="panel">
+                <h2>🎯 Mes 3 Tâches du Jour</h2>
+                <div id="dailyTasks">
+                    <div class="empty-state">Les 3 tâches optimales seront sélectionnées automatiquement</div>
+                </div>
+                <button class="btn btn-primary" onclick="selectDailyTasks()" style="margin-top: 15px; width: 100%;">
+                    Sélectionner mes 3 tâches
+                </button>
+            </div>
+
+            <div class="panel">
+                <h2>📋 Inbox Mental</h2>
+                <div id="taskList">
+                    <div class="empty-state">Chargement...</div>
+                </div>
+            </div>
+
+            <div class="panel ritual-panel">
+                <h2>⚡ Ancrages Neuronaux</h2>
+                <p style="margin-bottom: 15px; color: #666; font-size: 0.9em;">Activez votre rituel pré-performance</p>
+                <div class="ritual-item" onclick="activateRitual('focus')">
+                    <span>🎯</span> Mode Focus Profond
+                </div>
+                <div class="ritual-item" onclick="activateRitual('creative')">
+                    <span>💡</span> Mode Créativité
+                </div>
+                <div class="ritual-item" onclick="activateRitual('energy')">
+                    <span>⚡</span> Mode Énergie
+                </div>
+                <div class="ritual-item" onclick="activateRitual('relax')">
+                    <span>🧘</span> Mode Relaxation
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="panel">
+                <h2>📊 Monitoring Cognitif</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="tasksCompleted">0</div>
+                        <div class="stat-label">Tâches complétées</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="focusTime">0</div>
+                        <div class="stat-label">Minutes de focus</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="procrastination">100</div>
+                        <div class="stat-label">Score anti-procrastination</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="streak">0</div>
+                        <div class="stat-label">Jours consécutifs</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>🔄 Batching Cognitif</h2>
+                <p style="margin-bottom: 15px; color: #666;">Regroupement intelligent de vos tâches</p>
+                <div id="batchedTasks">
+                    <div class="empty-state">Les tâches seront regroupées automatiquement</div>
+                </div>
+                <button class="btn btn-success" onclick="performBatching()" style="margin-top: 15px; width: 100%;">
+                    Analyser et regrouper
+                </button>
+            </div>
+
+            <div class="panel">
+                <h2>💝 Autocompassion</h2>
+                <div class="encouragement" id="encouragement">
+                    "Chaque petite action compte. Vous progressez à votre rythme, et c'est parfait ainsi. 🌟"
+                </div>
+                <button class="btn btn-primary" onclick="getNewEncouragement()" style="margin-top: 15px; width: 100%;">
+                    Nouveau message bienveillant
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="timer-modal" id="timerModal">
+        <div class="timer-content">
+            <h2>⏱️ Effet Zeigarnik - Amorçage 120 secondes</h2>
+            <p id="currentTaskName" style="margin: 20px 0; font-size: 1.2em; color: #666;"></p>
+            <div class="micro-action" id="microAction">
+                Commencez par ouvrir le document...
+            </div>
+            <div class="timer-display" id="timerDisplay">2:00</div>
+            <p style="color: #667eea; font-weight: 600; margin-bottom: 20px;">
+                "Si c'est nul au début, c'est parfait !"
+            </p>
+            <button class="btn btn-success" id="startTimerBtn" onclick="startTimer()">
+                Démarrer l'amorçage
+            </button>
+            <button class="btn btn-danger" onclick="closeTimer()" style="margin-left: 10px;">
+                Fermer
+            </button>
+        </div>
+    </div>
+
+    <div class="sync-status" id="syncStatus">
+        <div class="loading"></div>
+        <span>Synchronisation...</span>
+    </div>
+
+    <script>
+        // Configuration API
+        const API_URL = '/api.php'; // Ajustez selon votre configuration serveur
+        
+        // État de l'application
+        let tasks = [];
+        let dailyTasks = [];
+        let stats = {
+            tasks_completed: 0,
+            focus_time: 0,
+            procrastination_score: 100,
+            streak_days: 0
+        };
+        let currentTimer = null;
+        let timerSeconds = 120;
+        let energyLevel = 85;
+        let currentSessionId = null;
+        let currentTaskForTimer = null;
+
+        // Messages d'encouragement
+        const encouragements = [
+            "Votre cerveau travaille pour vous, même quand vous ne vous en rendez pas compte. Faites-lui confiance. 🧠",
+            "Chaque tâche accomplie renforce vos circuits neuronaux de réussite. Continuez ! 💪",
+            "La procrastination n'est pas de la paresse, c'est votre cerveau qui vous protège. Montrez-lui qu'il n'y a pas de danger. 🛡️",
+            "Vous n'avez pas besoin d'être parfait. Juste de commencer. Le reste suivra. 🌱",
+            "Votre volonté est précieuse. En choisissant seulement 3 tâches, vous la préservez. 💎",
+            "L'action crée l'inspiration, pas l'inverse. Commencez mal, finissez bien ! ✨",
+            "Votre cerveau adore finir ce qu'il commence. Donnez-lui juste 2 minutes. ⏰",
+            "Vous êtes exactement où vous devez être. Chaque petit pas compte. 👣",
+            "La bienveillance envers soi-même active la créativité. Soyez votre meilleur ami. 💝",
+            "Votre cortex préfrontal vous remercie de lui donner des tâches claires. 🎯"
+        ];
+
+        // Micro-actions pour l'effet Zeigarnik
+        const microActions = [
+            "Ouvrez simplement le document ou l'application nécessaire",
+            "Écrivez juste le titre ou la première ligne",
+            "Lisez uniquement la première phrase ou instruction",
+            "Préparez votre espace de travail pendant 30 secondes",
+            "Notez trois mots-clés liés à la tâche",
+            "Faites une recherche de 1 minute sur le sujet",
+            "Envoyez un message rapide pour démarrer",
+            "Créez un nouveau fichier avec un nom",
+            "Regardez la tâche pendant 10 secondes et visualisez",
+            "Respirez profondément 3 fois en pensant à la tâche"
+        ];
+
+        // Fonctions API
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            showSyncStatus();
+            
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin' // Important pour envoyer les cookies de session
+            };
+            
+            if (data && method !== 'GET') {
+                options.body = JSON.stringify(data);
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}?request=${endpoint}`, options);
+                
+                // Vérifier si non authentifié
+                if (response.status === 401) {
+                    window.location.href = '/login.html';
+                    return null;
+                }
+                
+                const result = await response.json();
+                hideSyncStatus();
+                return result;
+            } catch (error) {
+                console.error('API Error:', error);
+                hideSyncStatus();
+                showNotification('❌ Erreur de connexion au serveur');
+                return null;
+            }
+        }
+
+        function showSyncStatus() {
+            document.getElementById('syncStatus').classList.add('show');
+        }
+
+        function hideSyncStatus() {
+            setTimeout(() => {
+                document.getElementById('syncStatus').classList.remove('show');
+            }, 500);
+        }
+
+        // Initialisation
+        async function init() {
+            await loadTasks();
+            await loadDailyTasks();
+            await loadStats();
+            await loadEnergy();
+            updateUI();
+            
+            // Mise à jour de l'énergie toutes les heures
+            setInterval(updateEnergyLevel, 3600000);
+            
+            // Rafraîchissement des données toutes les 30 secondes
+            setInterval(async () => {
+                await loadTasks();
+                await loadDailyTasks();
+                await loadStats();
+                updateUI();
+            }, 30000);
+            
+            // Gestion de la touche Entrée
+            document.getElementById('taskInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+        }
+
+        // Chargement des données
+        async function loadTasks() {
+            const result = await apiCall('tasks');
+            if (result) {
+                tasks = result;
+            }
+        }
+
+        async function loadDailyTasks() {
+            const result = await apiCall('daily');
+            if (result) {
+                dailyTasks = result;
+            }
+        }
+
+        async function loadStats() {
+            const result = await apiCall('stats');
+            if (result) {
+                stats = result;
+            }
+        }
+
+        async function loadEnergy() {
+            const result = await apiCall('energy');
+            if (result) {
+                energyLevel = result.energy_level;
+                updateEnergyLevel();
+            }
+        }
+
+        // Ajout de tâche
+        async function addTask() {
+            const input = document.getElementById('taskInput');
+            const text = input.value.trim();
+            
+            if (text) {
+                const result = await apiCall('tasks', 'POST', { text: text });
+                
+                if (result && result.id) {
+                    input.value = '';
+                    await loadTasks();
+                    updateUI();
+                    showNotification('✅ Tâche capturée avec succès !');
+                }
+            }
+        }
+
+        // Sélection des 3 tâches quotidiennes
+        async function selectDailyTasks() {
+            if (tasks.length < 3) {
+                showNotification('⚠️ Ajoutez au moins 3 tâches pour activer la sélection intelligente');
+                return;
+            }
+            
+            const result = await apiCall('daily', 'POST');
+            
+            if (result) {
+                await loadDailyTasks();
+                updateUI();
+                showNotification('🎯 Vos 3 tâches optimales ont été sélectionnées !');
+            }
+        }
+
+        // Effet Zeigarnik - Timer
+        function startZeigarnik(task) {
+            currentTaskForTimer = task;
+            const modal = document.getElementById('timerModal');
+            document.getElementById('currentTaskName').textContent = task.task_text || task.text;
+            document.getElementById('microAction').textContent = microActions[Math.floor(Math.random() * microActions.length)];
+            modal.style.display = 'flex';
+            timerSeconds = 120;
+            updateTimerDisplay();
+        }
+
+        async function startTimer() {
+            const btn = document.getElementById('startTimerBtn');
+            btn.disabled = true;
+            
+            // Créer une session dans la base de données
+            const result = await apiCall('session', 'POST', {
+                task_id: currentTaskForTimer.id,
+                duration: 120
+            });
+            
+            if (result && result.session_id) {
+                currentSessionId = result.session_id;
+            }
+            
+            currentTimer = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                
+                if (timerSeconds <= 0) {
+                    clearInterval(currentTimer);
+                    endSession();
+                }
+            }, 1000);
+        }
+
+        async function endSession() {
+            if (currentSessionId) {
+                await apiCall(`session/${currentSessionId}`, 'PUT');
+                currentSessionId = null;
+            }
+            
+            showNotification('🎉 Bravo ! Votre cerveau est maintenant engagé sur cette tâche !');
+            await loadStats();
+            updateUI();
+            closeTimer();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function closeTimer() {
+            const modal = document.getElementById('timerModal');
+            modal.style.display = 'none';
+            if (currentTimer) {
+                clearInterval(currentTimer);
+                currentTimer = null;
+            }
+            document.getElementById('startTimerBtn').disabled = false;
+            currentTaskForTimer = null;
+        }
+
+        // Batching cognitif
+        async function performBatching() {
+            if (tasks.length === 0) {
+                showNotification('⚠️ Ajoutez des tâches pour activer le batching cognitif');
+                return;
+            }
+            
+            const result = await apiCall('batch', 'POST');
+            
+            if (result && result.batches) {
+                displayBatches(result.batches);
+                showNotification('🔄 Tâches regroupées par contexte cognitif !');
+            }
+        }
+
+        function displayBatches(batches) {
+            let html = '';
+            const categoryNames = {
+                'communication': '📧 Bloc Communication',
+                'rédaction': '📝 Bloc Rédaction',
+                'meeting': '🤝 Bloc Réunions',
+                'analyse': '🔍 Bloc Analyse',
+                'général': '📋 Bloc Général'
+            };
+            
+            Object.keys(batches).forEach(category => {
+                html += `<div style="margin-bottom: 20px;">
+                    <h3 style="color: #667eea; margin-bottom: 10px;">${categoryNames[category] || category}</h3>`;
+                
+                batches[category].forEach(task => {
+                    html += `<div class="task-item" style="margin-bottom: 10px;">
+                        <div class="task-title">${task.task_text}</div>
+                        <div class="task-meta">⏱️ ~${task.estimated_time} min</div>
+                    </div>`;
+                });
+                
+                const totalTime = batches[category].reduce((sum, t) => sum + parseInt(t.estimated_time), 0);
+                html += `<div class="batch-indicator">
+                    ${batches[category].length} tâches • ~${totalTime} min total
+                </div></div>`;
+            });
+            
+            document.getElementById('batchedTasks').innerHTML = html;
+        }
+
+        // Rituels d'ancrage
+        async function activateRitual(type) {
+            // Désactiver tous les rituels
+            document.querySelectorAll('.ritual-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Activer le rituel sélectionné
+            event.target.closest('.ritual-item').classList.add('active');
+            
+            // Enregistrer l'activation
+            await apiCall('ritual', 'POST', { ritual_type: type });
+            
+            const rituals = {
+                'focus': '🎯 Mode Focus activé : Concentration maximale pendant 90 minutes',
+                'creative': '💡 Mode Créativité activé : Laissez votre esprit explorer librement',
+                'energy': '⚡ Mode Énergie activé : Action rapide et décisive',
+                'relax': '🧘 Mode Relaxation activé : Récupération cognitive en cours'
+            };
+            
+            showNotification(rituals[type]);
+            
+            // Ajuster l'énergie selon le mode
+            if (type === 'energy') energyLevel = Math.min(100, energyLevel + 10);
+            if (type === 'relax') energyLevel = Math.min(100, energyLevel + 15);
+            await saveEnergy();
+            updateEnergyLevel();
+        }
+
+        // Gestion de l'énergie
+        async function updateEnergyLevel() {
+            const hour = new Date().getHours();
+            
+            // Simulation du rythme circadien
+            if (hour >= 9 && hour <= 11) energyLevel = 95;
+            else if (hour >= 14 && hour <= 16) energyLevel = 60;
+            else if (hour >= 17 && hour <= 19) energyLevel = 75;
+            else if (hour >= 20) energyLevel = 40;
+            else energyLevel = 70;
+            
+            document.getElementById('energyBar').style.width = energyLevel + '%';
+            document.getElementById('energyLevel').textContent = energyLevel + '%';
+            
+            await saveEnergy();
+        }
+
+        async function saveEnergy() {
+            await apiCall('energy', 'PUT', { energy_level: energyLevel });
+        }
+
+        // Messages d'encouragement
+        function getNewEncouragement() {
+            const message = encouragements[Math.floor(Math.random() * encouragements.length)];
+            document.getElementById('encouragement').textContent = message;
+            document.getElementById('encouragement').style.animation = 'none';
+            setTimeout(() => {
+                document.getElementById('encouragement').style.animation = 'fadeIn 1s ease-in';
+            }, 10);
+        }
+
+        // Capture vocale
+        function startVoiceCapture() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                const recognition = new SpeechRecognition();
+                
+                recognition.lang = 'fr-FR';
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+                
+                recognition.start();
+                showNotification('🎤 Parlez maintenant...');
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('taskInput').value = transcript;
+                    showNotification('✅ Capture vocale réussie !');
+                };
+                
+                recognition.onerror = function(event) {
+                    showNotification('❌ Erreur de capture vocale : ' + event.error);
+                };
+            } else {
+                showNotification('⚠️ La capture vocale n\'est pas supportée par votre navigateur');
+            }
+        }
+
+        // Compléter une tâche
+        async function completeTask(taskId) {
+            const result = await apiCall(`tasks/${taskId}`, 'PUT', { completed: true });
+            
+            if (result) {
+                await loadTasks();
+                await loadDailyTasks();
+                await loadStats();
+                updateUI();
+                showNotification('🎉 Tâche complétée ! Votre cerveau vous remercie !');
+            }
+        }
+
+        // Supprimer une tâche
+        async function deleteTask(taskId) {
+            const result = await apiCall(`tasks/${taskId}`, 'DELETE');
+            
+            if (result) {
+                await loadTasks();
+                await loadDailyTasks();
+                updateUI();
+            }
+        }
+
+        // Mise à jour de l'interface
+        function updateUI() {
+            // Liste des tâches
+            const taskList = document.getElementById('taskList');
+            if (tasks.length === 0) {
+                taskList.innerHTML = '<div class="empty-state">Commencez par capturer vos tâches...</div>';
+            } else {
+                taskList.innerHTML = tasks.map(task => `
+                    <div class="task-item" onclick='startZeigarnik(${JSON.stringify(task).replace(/'/g, "&apos;")})'>
+                        <div class="task-title">${task.task_text}</div>
+                        <div class="task-meta">
+                            <span class="score-badge">Score: ${task.score_total}</span>
+                            <span>📁 ${task.category}</span>
+                            <span>⏱️ ~${task.estimated_time} min</span>
+                        </div>
+                        <button class="delete-btn" onclick="event.stopPropagation(); deleteTask(${task.id})">❌</button>
+                    </div>
+                `).join('');
+            }
+            
+            // Tâches quotidiennes
+            const dailyTasksDiv = document.getElementById('dailyTasks');
+            let dailyHtml = '';
+            
+            const impactTask = dailyTasks.find(t => t.task_type === 'impact');
+            const urgenceTask = dailyTasks.find(t => t.task_type === 'urgence');
+            const faciliteTask = dailyTasks.find(t => t.task_type === 'facilite');
+            
+            if (impactTask && impactTask.task_text) {
+                dailyHtml += `
+                    <div class="task-item impact" onclick="completeTask(${impactTask.task_id})">
+                        <div class="task-title">🎯 IMPACT: ${impactTask.task_text}</div>
+                        <div class="task-meta">
+                            <span>Meilleur moment: 9h-11h (cerveau frais)</span>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (urgenceTask && urgenceTask.task_text) {
+                dailyHtml += `
+                    <div class="task-item urgence" onclick="completeTask(${urgenceTask.task_id})">
+                        <div class="task-title">⚡ URGENCE: ${urgenceTask.task_text}</div>
+                        <div class="task-meta">
+                            <span>Meilleur moment: 14h-16h</span>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (faciliteTask && faciliteTask.task_text) {
+                dailyHtml += `
+                    <div class="task-item facilite" onclick="completeTask(${faciliteTask.task_id})">
+                        <div class="task-title">✅ FACILITÉ: ${faciliteTask.task_text}</div>
+                        <div class="task-meta">
+                            <span>Meilleur moment: fin de journée (victoire dopaminique)</span>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (dailyHtml === '') {
+                dailyHtml = '<div class="empty-state">Les 3 tâches optimales seront sélectionnées automatiquement</div>';
+            }
+            
+            dailyTasksDiv.innerHTML = dailyHtml;
+            
+            // Statistiques
+            document.getElementById('tasksCompleted').textContent = stats.tasks_completed || 0;
+            document.getElementById('focusTime').textContent = stats.focus_time || 0;
+            document.getElementById('procrastination').textContent = stats.procrastination_score || 100;
+            document.getElementById('streak').textContent = stats.streak_days || 0;
+        }
+
+        // Notifications
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+                z-index: 10000;
+                animation: slideInRight 0.3s ease-out;
+                max-width: 300px;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'fadeOut 0.3s ease-out';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Animation CSS additionnelle
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    opacity: 0;
+                    transform: translateX(100px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+            
+            @keyframes fadeOut {
+                from {
+                    opacity: 1;
+                }
+                to {
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Lancement de l'application
+        window.onload = init;
+    </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# manifest.json - Configuration PWA pour installation mobile
+
+{
+  "name": "NeuroToDo - Assistant Cognitif Intelligent",
+  "short_name": "NeuroToDo",
+  "description": "To-Do List intelligente basée sur les neurosciences pour optimiser votre productivité",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#667eea",
+  "background_color": "#667eea",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["productivity", "utilities"],
+  "lang": "fr",
+  "dir": "ltr",
+  "scope": "/",
+  "shortcuts": [
+    {
+      "name": "Nouvelle tâche",
+      "short_name": "Tâche",
+      "description": "Ajouter une nouvelle tâche",
+      "url": "/index.html?action=new",
+      "icons": [{ "src": "icon-96.png", "sizes": "96x96" }]
+    }
+  ]
+}

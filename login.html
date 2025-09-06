@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroToDo - Connexion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .brain-icon {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+
+        .auth-header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .auth-header p {
+            opacity: 0.9;
+            font-size: 0.95em;
+        }
+
+        .auth-body {
+            padding: 40px 30px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            font-size: 1em;
+            font-weight: 600;
+            color: #999;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .auth-tab.active {
+            color: #667eea;
+        }
+
+        .auth-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-input.error {
+            border-color: #ef4444;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .form-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .success-message {
+            background: #4ade80;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .alert-error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .alert-success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .password-strength {
+            margin-top: 5px;
+            height: 5px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            transition: all 0.3s ease;
+            border-radius: 3px;
+        }
+
+        .strength-weak {
+            width: 33%;
+            background: #ef4444;
+        }
+
+        .strength-medium {
+            width: 66%;
+            background: #f59e0b;
+        }
+
+        .strength-strong {
+            width: 100%;
+            background: #22c55e;
+        }
+
+        .demo-info {
+            background: #f0f9ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #1e40af;
+        }
+        
+        .demo-info strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-header">
+            <div class="brain-icon">🧠</div>
+            <h1>NeuroToDo</h1>
+            <p>Votre assistant cognitif intelligent</p>
+        </div>
+        
+        <div class="auth-body">
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchTab('login')">Connexion</button>
+                <button class="auth-tab" onclick="switchTab('register')">Inscription</button>
+            </div>
+            
+            <div class="alert alert-error" id="alertError"></div>
+            <div class="alert alert-success" id="alertSuccess"></div>
+            
+            <!-- Formulaire de connexion -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="demo-info">
+                    <strong>Compte de démonstration :</strong>
+                    Email : demo@neurotodo.com<br>
+                    Mot de passe : demo1234
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="loginEmail" required 
+                           placeholder="votre@email.com">
+                    <div class="error-message" id="loginEmailError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" class="form-input" id="loginPassword" required 
+                           placeholder="••••••••">
+                    <div class="error-message" id="loginPasswordError"></div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="loginBtn">
+                    Se connecter
+                </button>
+                
+                <div class="form-footer">
+                    <a href="#" onclick="forgotPassword()">Mot de passe oublié ?</a>
+                </div>
+            </form>
+            
+            <!-- Formulaire d'inscription -->
+            <form id="registerForm" style="display: none;" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label">Nom d'utilisateur (optionnel)</label>
+                    <input type="text" class="form-input" id="registerUsername" 
+                           placeholder="John Doe">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="registerEmail" required 
+                           placeholder="votre@email.com">
+                    <div class="error-message" id="registerEmailError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Mot de passe (minimum 8 caractères)</label>
+                    <input type="password" class="form-input" id="registerPassword" required 
+                           placeholder="••••••••" onkeyup="checkPasswordStrength()">
+                    <div class="password-strength">
+                        <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                    </div>
+                    <div class="error-message" id="registerPasswordError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Confirmer le mot de passe</label>
+                    <input type="password" class="form-input" id="registerPasswordConfirm" required 
+                           placeholder="••••••••">
+                    <div class="error-message" id="registerPasswordConfirmError"></div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="registerBtn">
+                    Créer mon compte
+                </button>
+                
+                <div class="form-footer">
+                    <small>En créant un compte, vous acceptez nos conditions d'utilisation</small>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/auth.php'; // Ajustez selon votre configuration
+        
+        // Changer d'onglet
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.auth-tab');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'login') {
+                tabs[0].classList.add('active');
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+            } else {
+                tabs[1].classList.add('active');
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+            }
+            
+            clearAlerts();
+        }
+        
+        // Gérer la connexion
+        async function handleLogin(event) {
+            event.preventDefault();
+            clearAlerts();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+            
+            // Validation basique
+            if (!email || !password) {
+                showAlert('Veuillez remplir tous les champs', 'error');
+                return;
+            }
+            
+            // Désactiver le bouton et afficher le loader
+            btn.disabled = true;
+            btn.innerHTML = 'Connexion en cours<span class="loading"></span>';
+            
+            try {
+                const response = await fetch(`${API_URL}?action=login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Connexion réussie ! Redirection...', 'success');
+                    
+                    // Stocker les infos utilisateur si nécessaire
+                    if (result.user) {
+                        sessionStorage.setItem('user', JSON.stringify(result.user));
+                    }
+                    
+                    // Rediriger vers l'application
+                    setTimeout(() => {
+                        window.location.href = '/index.html';
+                    }, 1000);
+                } else {
+                    showAlert(result.message || 'Erreur de connexion', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Se connecter';
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showAlert('Erreur de connexion au serveur', 'error');
+                btn.disabled = false;
+                btn.innerHTML = 'Se connecter';
+            }
+        }
+        
+        // Gérer l'inscription
+        async function handleRegister(event) {
+            event.preventDefault();
+            clearAlerts();
+            
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const passwordConfirm = document.getElementById('registerPasswordConfirm').value;
+            const btn = document.getElementById('registerBtn');
+            
+            // Validations
+            if (!email || !password || !passwordConfirm) {
+                showAlert('Veuillez remplir tous les champs obligatoires', 'error');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showAlert('Email invalide', 'error');
+                return;
+            }
+            
+            if (password.length < 8) {
+                showAlert('Le mot de passe doit contenir au moins 8 caractères', 'error');
+                return;
+            }
+            
+            if (password !== passwordConfirm) {
+                showAlert('Les mots de passe ne correspondent pas', 'error');
+                return;
+            }
+            
+            // Désactiver le bouton et afficher le loader
+            btn.disabled = true;
+            btn.innerHTML = 'Création du compte<span class="loading"></span>';
+            
+            try {
+                const response = await fetch(`${API_URL}?action=register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, email, password })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Compte créé avec succès ! Vous pouvez maintenant vous connecter.', 'success');
+                    
+                    // Basculer vers l'onglet connexion
+                    setTimeout(() => {
+                        switchTab('login');
+                        document.getElementById('loginEmail').value = email;
+                    }, 2000);
+                } else {
+                    showAlert(result.message || 'Erreur lors de l\'inscription', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Créer mon compte';
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showAlert('Erreur de connexion au serveur', 'error');
+                btn.disabled = false;
+                btn.innerHTML = 'Créer mon compte';
+            }
+        }
+        
+        // Vérifier la force du mot de passe
+        function checkPasswordStrength() {
+            const password = document.getElementById('registerPassword').value;
+            const strengthBar = document.getElementById('passwordStrengthBar');
+            
+            if (password.length === 0) {
+                strengthBar.className = 'password-strength-bar';
+                return;
+            }
+            
+            let strength = 0;
+            
+            // Longueur
+            if (password.length >= 8) strength++;
+            if (password.length >= 12) strength++;
+            
+            // Complexité
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^a-zA-Z0-9]/.test(password)) strength++;
+            
+            // Appliquer la classe appropriée
+            strengthBar.className = 'password-strength-bar';
+            if (strength < 3) {
+                strengthBar.classList.add('strength-weak');
+            } else if (strength < 5) {
+                strengthBar.classList.add('strength-medium');
+            } else {
+                strengthBar.classList.add('strength-strong');
+            }
+        }
+        
+        // Mot de passe oublié
+        async function forgotPassword() {
+            const email = prompt('Entrez votre adresse email :');
+            
+            if (!email) return;
+            
+            if (!validateEmail(email)) {
+                showAlert('Email invalide', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}?action=reset-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Si cet email existe, un lien de réinitialisation vous a été envoyé', 'success');
+                } else {
+                    showAlert('Erreur lors de la demande', 'error');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showAlert('Erreur de connexion au serveur', 'error');
+            }
+        }
+        
+        // Validation email
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        // Afficher une alerte
+        function showAlert(message, type) {
+            const alertError = document.getElementById('alertError');
+            const alertSuccess = document.getElementById('alertSuccess');
+            
+            if (type === 'error') {
+                alertError.textContent = message;
+                alertError.classList.add('show');
+                alertSuccess.classList.remove('show');
+            } else {
+                alertSuccess.textContent = message;
+                alertSuccess.classList.add('show');
+                alertError.classList.remove('show');
+            }
+        }
+        
+        // Effacer les alertes
+        function clearAlerts() {
+            document.getElementById('alertError').classList.remove('show');
+            document.getElementById('alertSuccess').classList.remove('show');
+        }
+        
+        // Vérifier si déjà connecté
+        async function checkExistingSession() {
+            try {
+                const response = await fetch(`${API_URL}?action=check`);
+                const result = await response.json();
+                
+                if (result.authenticated) {
+                    window.location.href = '/index.html';
+                }
+            } catch (error) {
+                console.error('Erreur de vérification de session:', error);
+            }
+        }
+        
+        // Au chargement de la page
+        window.onload = function() {
+            checkExistingSession();
+            
+            // Pré-remplir avec le compte de démo si on clique sur la zone démo
+            document.querySelector('.demo-info').addEventListener('click', function() {
+                document.getElementById('loginEmail').value = 'demo@neurotodo.com';
+                document.getElementById('loginPassword').value = 'demo1234';
+            });
+        };
+    </script>
+</body>
+</html>
